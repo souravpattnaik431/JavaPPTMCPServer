@@ -937,17 +937,21 @@ public class SlideContentService {
         List<XSLFShape> shapes = slide.getShapes();
         if (shapeIndex != null && shapeIndex >= 0 && shapeIndex < shapes.size()) {
             XSLFShape s = shapes.get(shapeIndex);
-            if (s instanceof XSLFTextShape) return (XSLFTextShape) s;
+            if (s instanceof XSLFTextShape textShape) {
+                return textShape;
+            }
         }
         if (shapeName != null && !shapeName.trim().isEmpty()) {
             for (XSLFShape s : shapes) {
-                if (s.getShapeName().equalsIgnoreCase(shapeName.trim()) && s instanceof XSLFTextShape) {
-                    return (XSLFTextShape) s;
+                if (s.getShapeName().equalsIgnoreCase(shapeName.trim()) && s instanceof XSLFTextShape textShape) {
+                    return textShape;
                 }
             }
         }
         for (XSLFShape s : shapes) {
-            if (s instanceof XSLFTextShape) return (XSLFTextShape) s;
+            if (s instanceof XSLFTextShape textShape) {
+                return textShape;
+            }
         }
         return null;
     }

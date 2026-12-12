@@ -585,10 +585,14 @@ public class StructuralElementService {
         List<XSLFShape> shapes = slide.getShapes();
         if (shapeIndex != null && shapeIndex >= 0 && shapeIndex < shapes.size()) {
             XSLFShape s = shapes.get(shapeIndex);
-            if (s instanceof XSLFTable) return (XSLFTable) s;
+            if (s instanceof XSLFTable table) {
+                return table;
+            }
         }
         for (XSLFShape s : shapes) {
-            if (s instanceof XSLFTable) return (XSLFTable) s;
+            if (s instanceof XSLFTable table) {
+                return table;
+            }
         }
         return null;
     }

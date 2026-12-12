@@ -415,17 +415,21 @@ public class DesignService {
         List<XSLFShape> shapes = slide.getShapes();
         if (shapeIndex != null && shapeIndex >= 0 && shapeIndex < shapes.size()) {
             XSLFShape s = shapes.get(shapeIndex);
-            if (s instanceof XSLFSimpleShape) return (XSLFSimpleShape) s;
+            if (s instanceof XSLFSimpleShape simpleShape) {
+                return simpleShape;
+            }
         }
         if (shapeName != null && !shapeName.trim().isEmpty()) {
             for (XSLFShape s : shapes) {
-                if (s.getShapeName().equalsIgnoreCase(shapeName.trim()) && s instanceof XSLFSimpleShape) {
-                    return (XSLFSimpleShape) s;
+                if (s.getShapeName().equalsIgnoreCase(shapeName.trim()) && s instanceof XSLFSimpleShape simpleShape) {
+                    return simpleShape;
                 }
             }
         }
         for (XSLFShape s : shapes) {
-            if (s instanceof XSLFSimpleShape) return (XSLFSimpleShape) s;
+            if (s instanceof XSLFSimpleShape simpleShape) {
+                return simpleShape;
+            }
         }
         return null;
     }
