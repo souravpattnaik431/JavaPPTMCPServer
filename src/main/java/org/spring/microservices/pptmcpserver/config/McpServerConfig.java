@@ -5,6 +5,7 @@ import io.modelcontextprotocol.spec.McpSchema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.spring.microservices.pptmcpserver.state.PresentationStateManager;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -14,10 +15,13 @@ import java.util.function.BiConsumer;
 /**
  * Spring AI MCP Server configuration.
  * Registers roots change handler to capture and track active client workspace roots from VS Code/Copilot.
+ * Only active for session-based protocols (STREAMABLE / SSE); the stateless MODERN protocol does not use
+ * McpSyncServerExchange or client roots notifications.
  */
 @Slf4j
 @Configuration
 @RequiredArgsConstructor
+@ConditionalOnExpression("'${spring.ai.mcp.server.protocol:STREAMABLE}'.equalsIgnoreCase('STREAMABLE') || '${spring.ai.mcp.server.protocol:STREAMABLE}'.equalsIgnoreCase('SSE')")
 public class McpServerConfig {
 
     private final PresentationStateManager stateManager;

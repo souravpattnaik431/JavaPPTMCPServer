@@ -75,14 +75,19 @@ The server exposes 44 dedicated tools across 7 modular service domains:
 ## 💻 Tech Stack & Prerequisites
 
 * **Java:** Java 25+ (tested on Java 25)
-* **Framework:** Spring Boot 4.1.x
-* **AI Protocol:** Spring AI MCP Server 2.0.x (`spring-ai-starter-mcp-server-webmvc` / Streamable HTTP & SSE)
-* **PPT Engine:** Apache POI 5.5.x (`poi-ooxml`)
+* **Framework:** Spring Boot 4.2.0
+* **AI Protocol:** Spring AI MCP Server 2.1.0 (`spring-ai-starter-mcp-server-webmvc` / `STREAMABLE` HTTP active; `MODERN` commented out)
+* **PPT Engine:** Apache POI 6.0.0 (`poi-ooxml`)
 * **Utilities:** Lombok, Maven Wrapper
 
 ---
 
 ## 🚀 How to Run and Use
+
+> ℹ️ **Why `STREAMABLE` is active (and `MODERN` is commented out in `application.properties`):**
+> * **Broad Client Compatibility:** VS Code GitHub Copilot, Cursor, and Claude Desktop bridges reliably support session-based Streamable HTTP (`spring.ai.mcp.server.protocol=STREAMABLE`, Spring AI 2.1.0's default).
+> * **Automatic Workspace Saving (`roots`):** `STREAMABLE` supports `McpSyncServerExchange` client `roots` notifications (`McpServerConfig`), so generated `.pptx` files automatically save into the user's active conversation workspace by default—even with lightweight/low-end LLM models.
+> * **`MODERN` (`2026-07-28`) Kept Commented:** `spring.ai.mcp.server.protocol=MODERN` and `spring.ai.mcp.server.modern.mcp-endpoint=/mcp` are commented out in `src/main/resources/application.properties` because `MODERN` is stateless/POST-only, deprecates client `roots`, and client ecosystem adoption is still catching up. You can uncomment them later if deploying for stateless `2026-07-28`-capable clients.
 
 ### Option 1: Run Locally for VS Code GitHub Copilot
 
@@ -92,7 +97,7 @@ The server exposes 44 dedicated tools across 7 modular service domains:
    cd PPTMCPServer
    ./mvnw spring-boot:run
    ```
-   *(The server starts on `http://localhost:8080`)*
+   *(The server starts on `http://localhost:8080` with Streamable HTTP MCP at `http://localhost:8080/mcp`)*
 
 2. **Configure VS Code MCP (`.vscode/mcp.json`):**
    Create or edit `.vscode/mcp.json` inside your project root or workspace:
@@ -147,7 +152,7 @@ To connect Claude Desktop to your local Java MCP server:
    * **Windows:** `%APPDATA%\Claude\claude_desktop_config.json`
    * **macOS:** `~/Library/Application Support/Claude/claude_desktop_config.json`
 
-2. Add the server entry:
+2. Add the server entry (or use local `STDIO` mode with `spring.ai.mcp.server.stdio=true`):
    ```json
    {
      "mcpServers": {
@@ -195,7 +200,7 @@ To connect Claude Desktop to your local Java MCP server:
 The repository includes an extensive JUnit 5 & Spring Boot test suite covering all 44 tools and end-to-end slide generation pipelines:
 
 * **`StructuralElementServiceTest`:** Validates vector auto-shape creation across 21+ shape types, aliases, and Apache POI `ShapeType` enum constants (e.g. `cylinder`/`can`, `cube`, `donut`, `trapezoid`, `chevron`, `star_8`, `flow_process`, `SNIP_2_DIAG_RECT`), generating `test_output/Shapes_Showcase.pptx` and `test_output/shapes_showcase_preview.png`.
-* **`AutoSaveAndDefaultLocationTest`:** Validates atomic presentation creation, auto-saving directly to active client workspace roots, and title-based auto-renaming.
+* **`AutoSaveAndDefaultLocationTest`:** Validates atomic presentation creation, auto-saving to resolved output paths (working directory or active client workspace roots in session-based modes), and title-based auto-renaming.
 * **`GuardrailServiceTest`:** Tests quality auditing, visual density scoring, contrast compliance, and auto-fix remediation.
 * **`PptServicesIntegrationTest`:** Tests table manipulation, custom shape connectors, typography styling, gradients, and hyperlinks.
 * **`VisualVerificationTest`:** Renders complete multi-slide executive decks to high-resolution PNG images (`960x540` / `1440x810`) and verifies output rendering across all tools.
